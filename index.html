@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>GENESIS — Discovery Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26334c;--txt:#edf3ff;--muted:#a7b5cb;--cyan:#67e8f9;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#1a2850 0,transparent 48%),var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(900px,92%);margin:38px auto 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:14px;letter-spacing:.28em;color:var(--cyan);font-weight:800}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 11px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(38px,8vw,68px);line-height:1.02;margin:54px 0 12px;letter-spacing:-.05em}h1 span{background:linear-gradient(90deg,var(--cyan),var(--violet));background-clip:text;color:transparent}
+.lead{color:var(--muted);max-width:650px;margin-bottom:30px}.panel{background:linear-gradient(145deg,#121d31ee,#0d1423ee);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 22px 70px #0005}
+label{display:block;font-size:13px;color:#c6d3e7;margin:14px 0 7px}textarea,input,select{width:100%;background:#080f1c;border:1px solid #30405e;border-radius:12px;padding:13px;color:var(--txt);font:inherit;outline:none}textarea{min-height:125px;resize:vertical}textarea:focus,input:focus,select:focus{border-color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.btn{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#0ea5b7,#7c3aed);color:white;font-weight:800;font-size:16px;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}
+.output{white-space:pre-wrap;margin-top:18px;padding:20px;border-radius:15px;background:#080f1c;border:1px solid var(--line);min-height:80px;color:#dce8fa}.note{font-size:12px;color:var(--muted);margin-top:16px}.error{color:#fca5a5}
+[dir=rtl] body{text-align:right}[dir=rtl] .top{direction:rtl}
+@media(max-width:620px){.grid{grid-template-columns:1fr}main{margin-top:22px}h1{margin-top:40px}}
+</style></head><body><main>
+<div class="top"><div class="brand">GENESIS / LAB</div><div class="pill" id="status">RESEARCH IDEATION SYSTEM</div></div>
+<h1>Think beyond<br><span>the obvious.</span></h1>
+<p class="lead" id="lead">Explore a question, examine assumptions, and shape a testable research direction.</p>
+<section class="panel">
+<div class="grid"><div><label id="langLabel" for="language">Interface language</label><select id="language">
+<option value="English">English</option><option value="العربية">العربية</option><option value="الدارجة المغربية">الدارجة المغربية</option><option value="Français">Français</option></select></div>
+<div><label id="fieldLabel" for="field">Research field (optional)</label><input id="field" maxlength="120" placeholder="e.g. energy, education, biology"></div></div>
+<label id="questionLabel" for="question">What would you like to investigate?</label>
+<textarea id="question" maxlength="2500" placeholder="Describe a question, problem, or possibility..."></textarea>
+<button class="btn" id="submit">EXPLORE WITH GENESIS</button>
+<div class="output" id="output" aria-live="polite">Your research exploration will appear here.</div>
+<p class="note" id="note">AI-generated ideas are unverified starting points, not scientific proof or confirmation of novelty. Do not use this tool as a substitute for expert advice.</p>
+</section></main>
+<script>
+const dict={
+English:{lead:"Explore a question, examine assumptions, and shape a testable research direction.",lang:"Interface language",field:"Research field (optional)",question:"What would you like to investigate?",placeholder:"Describe a question, problem, or possibility...",button:"EXPLORE WITH GENESIS",waiting:"Exploring…",empty:"Please enter a research question.",initial:"Your research exploration will appear here.",note:"AI-generated ideas are unverified starting points, not scientific proof or confirmation of novelty. Do not use this tool as a substitute for expert advice."},
+العربية:{lead:"استكشف سؤالاً، وافحص الافتراضات، وطوّر اتجاهاً بحثياً قابلاً للاختبار.",lang:"لغة الواجهة",field:"مجال البحث (اختياري)",question:"ما الموضوع الذي تريد استكشافه؟",placeholder:"اكتب سؤالاً أو مشكلة أو احتمالاً...",button:"ابدأ الاستكشاف",waiting:"جارٍ الاستكشاف…",empty:"يرجى كتابة سؤال بحثي.",initial:"ستظهر نتائج الاستكشاف هنا.",note:"الأفكار المولدة بالذكاء الاصطناعي غير مؤكدة وليست دليلاً علمياً أو إثباتاً للجِدّة."},
+"الدارجة المغربية":{lead:"قلب فالسؤال ديالك، راجع الافتراضات، وخرج بفكرة تقدر تختابرها.",lang:"لغة الواجهة",field:"مجال البحث (اختياري)",question:"شنو بغيتي تستكشف؟",placeholder:"كتب السؤال أو المشكل أو الفكرة ديالك...",button:"بدا الاستكشاف",waiting:"كنستكشفو…",empty:"دخل سؤال البحث من فضلك.",initial:"النتيجة غادي تبان هنا.",note:"الأفكار اللي كيولدها الذكاء الاصطناعي غير اقتراحات، ماشي دليل علمي ولا تأكيد أن الفكرة جديدة."},
+Français:{lead:"Explorez une question, examinez les hypothèses et définissez une piste de recherche testable.",lang:"Langue de l’interface",field:"Domaine de recherche (facultatif)",question:"Que souhaitez-vous étudier ?",placeholder:"Décrivez une question, un problème ou une possibilité...",button:"EXPLORER AVEC GENESIS",waiting:"Exploration…",empty:"Veuillez saisir une question.",initial:"Votre exploration apparaîtra ici.",note:"Les idées générées par l’IA ne sont pas vérifiées et ne constituent pas une preuve scientifique."}
+};
+const $=id=>document.getElementById(id), lang=$("language");
+function translate(){const d=dict[lang.value]||dict.English;document.documentElement.lang=lang.value==="العربية"?"ar":lang.value==="الدارجة المغربية"?"ary":lang.value==="Français"?"fr":"en";document.documentElement.dir=(lang.value==="العربية"||lang.value==="الدارجة المغربية")?"rtl":"ltr";$("lead").textContent=d.lead;$("langLabel").textContent=d.lang;$("fieldLabel").textContent=d.field;$("questionLabel").textContent=d.question;$("question").placeholder=d.placeholder;$("submit").textContent=d.button;$("note").textContent=d.note;if(!$("output").dataset.used)$("output").textContent=d.initial}
+lang.addEventListener("change",translate);translate();
+$("submit").addEventListener("click",async()=>{const d=dict[lang.value]||dict.English,q=$("question").value.trim();if(q.length<8){$("output").textContent=d.empty;return}
+const btn=$("submit");btn.disabled=true;btn.textContent=d.waiting;$("output").classList.remove("error");$("output").textContent=d.waiting;
+try{const r=await fetch("/api/explore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,field:$("field").value,language:lang.value})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Request failed");$("output").textContent=data.result;$("output").dataset.used="1"}
+catch(e){$("output").textContent=e.message;$("output").classList.add("error")}
+finally{btn.disabled=false;btn.textContent=d.button}});
+</script></body></html>
