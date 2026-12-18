@@ -5,6 +5,10 @@ const app = express();
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
 const windowMs = 60_000;
 const maxRequests = 12;
 const hits = new Map();
